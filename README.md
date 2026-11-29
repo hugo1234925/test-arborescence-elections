@@ -17,11 +17,13 @@ Le code « Pilote » ne garde rien en mémoire : on peut le refaire autant de fo
 
 Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
 
-- `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`).
+- `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`). Les sous-pages d’une bonne réponse sont aussi acceptées : choisir « Contexte opérationnel » sous « Plan ministériel 2026-2027 » réussit la tâche T5.
 - `TASKS` : les scénarios lus aux participants (T1 à T8).
 - `ORDERS` : l’ordre des tâches pour chaque participant.
 
 Toute modification doit rester identique à la diapo de l’arborescence et au protocole.
+
+L’arbre reprend la diapo de l’arborescence (version du 29 novembre 2026), jusqu’au niveau 6. Les liens de renvoi (pointillés dans la diapo) et les liens externes n’y figurent pas : chaque page n’apparaît qu’à son emplacement principal, comme le veut la recommandation 1.
 
 ## Publier avec GitHub Pages
 
