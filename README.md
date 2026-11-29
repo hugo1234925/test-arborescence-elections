@@ -23,6 +23,8 @@ Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
 
 Toute modification doit rester identique à la diapo de l’arborescence et au protocole.
 
+L’arbre reprend la diapo de l’arborescence (version du 29 novembre 2026), jusqu’au niveau 6. Les liens de renvoi (pointillés dans la diapo) et les liens externes n’y figurent pas : chaque page n’apparaît qu’à son emplacement principal, comme le veut la recommandation 1.
+
 ## Publier avec GitHub Pages
 
 Settings → Pages → Source : « Deploy from a branch » → branche `main`, dossier `/ (root)`.
