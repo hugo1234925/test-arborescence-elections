@@ -150,7 +150,6 @@ const ORDERS = {
 let uid=0;const NODES={};
 function build(arr,parent){return arr.map(([label,kids,ans])=>{const id="n"+(uid++);const n={id,label,parent,ok:ans||"",kids:null};NODES[id]=n;if(kids)n.kids=build(kids,n);return n;});}
 const ROOT=build(TREE,null);
-// a node can carry several answer codes in its 3rd field; support "T1" only; T1 also on DGE page
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pathOf=n=>{const p=[];while(n){p.unshift(n.label);n=n.parent;}return p.join(" > ");};
 const app=document.getElementById("app");
@@ -231,7 +230,8 @@ function confirmPick(id){
 }
 function finish(id){
  const n=id?NODES[id]:null,k=T.key;
- const correct=!!n&&n.ok.split(",").includes(k);
+ // bonne réponse : le nœud choisi ou une de ses pages parentes porte le code de la tâche (les sous-pages d’une bonne réponse sont acceptées)
+ const correct=(()=>{let x=n;while(x){if(x.ok.split(",").includes(k))return true;x=x.parent;}return false;})();
  const reussite=!n?"Abandon":correct?(T.back===0?"Directe":"Indirecte"):"Échec";
  S.results.push({tache:k,reussite,premier:T.first||"—",reponse:n?pathOf(n):"—",chemin:T.clicks.join(" > ")||"—",retours:T.back,temps:Math.round((performance.now()-T.t0)/1000)});
  S.i++;save();

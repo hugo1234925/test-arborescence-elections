@@ -17,7 +17,7 @@ Le code « Pilote » ne garde rien en mémoire : on peut le refaire autant de fo
 
 Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
 
-- `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`).
+- `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`). Les sous-pages d’une bonne réponse sont aussi acceptées : choisir « Contexte opérationnel » sous « Plan ministériel 2026-2027 » réussit la tâche T5.
 - `TASKS` : les scénarios lus aux participants (T1 à T8).
 - `ORDERS` : l’ordre des tâches pour chaque participant.
 
