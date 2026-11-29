@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test d’arborescence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, neutre, clinique : un outil de recherche qu'on oublie pendant la tâche.
+   IDEA: une fiche de test imprimée : la consigne en haut, l'arborescence en liste.
+   PICTURE: l'arborescence elle-même, grande, au centre de l'écran.
+   COLOUR and TYPE: aluminium, encre noire, un seul accent orange pour l'action. Geist.
+   LAYOUT: une colonne de 760px; scénario fixe en haut, liste dessous, actions en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#141517);--card:light-dark(#fff,#1c1d20);--ink:light-dark(#111216,#ececee);--mut:light-dark(#5d6068,#a3a6ad);--line:light-dark(#dcdde0,#2e3034);--acc:#ff4f00;--accInk:#fff;--sel:light-dark(#fff1ea,#33200f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 120px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h2{font-size:20px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 14px;max-width:66ch}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-size:16px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.task{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.task .n{font-size:14px;color:var(--mut);margin-bottom:4px}
+.task .s{font-size:clamp(18px,2.4vw,21px);line-height:1.4;font-weight:500}
+ul.tree{list-style:none;margin:0;padding:0}
+ul.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid var(--line);margin-left:11px}
+.node{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;min-height:44px;font-size:17px}
+.node:hover{background:var(--sel)}
+.node .ic{flex:none;width:14px;color:var(--mut);transition:transform .15s}
+.node[aria-expanded=true] .ic{transform:rotate(90deg)}
+.node.leaf .ic{opacity:0}
+.node.cur{background:var(--sel);font-weight:600}
+.pick{margin:2px 0 8px 32px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;font-size:15px;min-height:40px;padding:8px 14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px max(4vw,16px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:5}
+.modal .card{max-width:480px;width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--bg)}
+.scroll{overflow-x:auto}
+textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.ok{color:#1a7f37;font-weight:600}.ko{color:#c1121f;font-weight:600}
+@media(prefers-reduced-motion:reduce){.node .ic{transition:none}}
+@media(max-width:600px){body{font-size:16px}.node{font-size:16px}ul.tree ul{padding-left:14px}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script>
+{
+/* ======== CONFIGURATION (équipe) ======== */
+const TREE = [
+ ["Électeurs",[["Service d’information à l’électeur"],["Inscription de l’électeur"],["Accessibilité"],["Notre plan sur l’accessibilité",[["Plan d’accessibilité d’Élections Canada 2025"],["Points saillants des progrès en matière d’accessibilité 2025"],["Politique sur l’accessibilité et services offerts"],["Aperçu des outils et des services offerts durant les élections"],["Grille d’évaluation des lieux de scrutin convenables"],["Archives"]]],["FAQ pour les électeurs"],["Aide-mémoire de l’électeur"],["Façons de voter"],["Identification de l’électeur"],["Sécurité et mesures de protection des élections"],["Ingérence étrangère"],["Fiches d’information sur le processus électoral"],["Rayonnement auprès des électeurs"],["La salle des profs"]]],
+ ["Élections",[["Élections partielles 2026"],["Élections passées"],["Taux de participation aux élections et aux référendums fédéraux"],["Campagne d’information des électeurs"],["Élections libres et régulières"],["Le cycle électoral"]]],
+ ["Centre de ressources",[["Législation"],["Avis écrits, lignes directrices et notes d’interprétation"],["ÉlectoFaits"],["Produits de communication destinés au public"],["Recherche"],["Circonscriptions"],["Rapports"],["Politique régulatoire"],["Consultations"],["Publications"],["Ressources électorales internationales"],["L’histoire du vote au Canada"],["Lexique"]]],
+ ["Médias",[["Service d’abonnement"],["Communiqués de presse"],["Déclarations et discours"],["Galerie de photos"],["Médias aux bureaux de vote"],["Élections Canada : Guide des médias pour la 45e élection générale"]]],
+ ["Emplois",[["Directeurs du scrutin"],["Préposés au scrutin"],["Matériel de formation pour les préposés au scrutin"],["Foire aux questions sur la paie des préposés au scrutin"],["Personnel de l’administration centrale d’Élections Canada"],["Personnel des bureaux locaux d’Élections Canada"],["Agents de liaison locaux"],["Rémunération des fonctionnaires électoraux"],["Renseignements généraux sur les postes en administration électorale"],["Code de conduite d’Élections Canada",null,"T6"]]],
+ ["Financement politique",[["Faire une recherche des contributions"],["Voir les rapports financiers"],["Voir les rapports financiers des tiers"],["Voir les activités de financement réglementées"],["Voir les autres rapports"],["Télécharger les données ouvertes"],["Rechercher des informations en provenance du registre des entités politiques"]]],
+ ["Entités politiques",[["Liste des partis politiques"],["Redécoupage des circonscriptions"],["Calendrier de financement politique"],["Formation sur le financement politique"],["Plafonds des dépenses"],["Plafonds des contributions"],["Listes électorales annuelles - Information"],["Outils pour les partis politiques"],["Outils pour les candidats"],["Outils pour les associations de circonscription"],["Outils pour les candidats à l’investiture"],["Outils pour les candidats à la direction"],["Outils pour les tiers"],["Obligations pour les plateformes en ligne concernant les registres de publicités politiques"],["Révision d’une sanction administrative pécuniaire par le DGE"]]],
+ ["À propos de nous",[
+  ["Qui nous sommes",[
+   ["Notre mission, mandat et valeurs",null,"T2"],
+   ["Rôle et structure d’Élections Canada",[["Organigramme",null,"T3"]]],
+   ["Directeur général des élections du Canada",[["Les directeurs généraux des élections depuis 1920",[["Nomination du directeur général des élections"],["Stéphane Perrault",null,"T1"],["Archives 1920-2016"]],"T1"]],"T1"],
+   ["Notre histoire",[["Nos origines et notre évolution",null,"T4"],["L’évolution du droit de vote et de l’électorat"],["La conduite des élections fédérales"],["Au service des Canadiens partout dans le monde"],["Élections Canada a 100 ans",[["Galerie de photos commémoratives"],["Le saviez-vous?"]]]]]]],
+  ["Nos orientations",[
+   ["Plan stratégique 2025-2028",[["Résumé des principaux changements entre les plans 2020-2028 et 2025-2028"],["Progrès réalisés dans la mise en œuvre du plan, 2020 à 2024"],["Archives",null,"T7"]]],
+   ["Cadre sur l’intégrité électorale",[["Description"],["Relation entre le DGE et la commissaire aux élections fédérales : grands principes directeurs"],["Principes et objectifs"]]],
+   ["Appel à l’action contre le racisme, pour l’équité et pour l’inclusion"]]],
+  ["Nos partenaires",[
+   ["La commissaire aux élections fédérales",[["Soumettre une plainte"],["Site de la commissaire"]]],
+   ["Arbitre en matière de radiodiffusion",[["Nomination, mandat et fonctions"],["Lignes directrices de l’arbitre"],["Répartition du temps d’émission payant"],["Répartition du temps d’émission gratuit"]]],
+   ["Comités consultatifs",[["Comité consultatif en éducation"],["Comité consultatif sur les questions touchant les personnes handicapées"],["Comité consultatif des partis politiques"],["Cercle consultatif des Premières Nations et des Métis"],["Cercle consultatif des Inuits"]]],
+   ["Affaires internationales"]]],
+  ["Vos renseignements personnels",[
+   ["Protection des renseignements personnels à Élections Canada",[["Évaluations des facteurs relatifs à la vie privée"]],"T8"],
+   ["Accès à l’information et protection des renseignements personnels (AIPRP)",[["Rapports annuels au Parlement"],["Info Source"]],"T8"]]]]],
+ ["Cadre légal",[
+  ["Plans et rapports ministériels",[
+   ["Plans ministériels",[["Plan ministériel 2026-2027",null,"T5"],["Archives 2020-2026"]]],
+   ["Rapports sur les résultats ministériels",[["Rapport sur les résultats ministériels 2025-2026"],["Archives 2018-2025"]]]]],
+  ["Rapports financiers",[["Rapports financiers trimestriels",[["Exercice 2026-2027"],["Archives 2018-2026"]]]]],
+  ["Divulgation proactive",[["Frais de rémunération du comité d’audit"],["Dépenses de voyage et frais d’accueil"],["Reclassifications de postes"],["Subventions et contributions"],["Divulgation des contrats"]]],
+  ["Stratégies et obligations légales",[["Stratégie ministérielle de développement durable"],["Rapports sur la Loi sur la lutte contre le travail forcé et le travail des enfants dans les chaînes d’approvisionnement"]]],
+  ["Audit, évaluation et Parlement",[["Services d’audit interne"],["Services d’évaluation"],["Comparutions du directeur général des élections devant le Parlement"],["Aperçu d’Élections Canada et du système électoral fédéral"]]]]]
+,
+ ["Contactez-nous"],
+ ["Fournisseurs",[["Approvisionnement et passation de contrats à Élections Canada",[["Devenir un fournisseur d’Élections Canada"],["Télécharger les documents contractuels"],["Mécanismes de recours des fournisseurs"]]]]]
+];
+const TASKS = {
+ T1:"Vous préparez un cours sur la démocratie. Vous voulez savoir qui est aujourd’hui à la tête de l’organisme qui s’occupe des élections au pays. Où chercheriez-vous?",
+ T2:"Vous voulez savoir quelles qualités, comme l’impartialité et la transparence, l’organisme s’engage à respecter dans son travail. Où chercheriez-vous?",
+ T3:"Pour un cours, vous cherchez une image simple qui montre comment les équipes de l’organisme sont réparties. Où chercheriez-vous?",
+ T4:"Vous voulez savoir comment l’organisme a été créé et comment son rôle a changé au fil du temps. Où chercheriez-vous?",
+ T5:"Vous êtes journaliste. Vous cherchez le document officiel où l’organisme annonce ses priorités pour l’année en cours. Où chercheriez-vous?",
+ T6:"Vous venez d’être embauché par l’organisme. Vous voulez connaître les règles de comportement que le personnel doit respecter. Où chercheriez-vous?",
+ T7:"Vous voulez consulter la feuille de route à long terme que l’organisme suivait avant 2025. Où chercheriez-vous?",
+ T8:"Vous avez reçu une carte à votre nom avant le jour du scrutin. Vous voulez savoir comment l’organisme évite que votre adresse soit utilisée sans votre accord. Où chercheriez-vous?"
+};
+const ORDERS = {
+ "Pilote":["T1","T2","T3","T4","T5","T6","T7","T8"],
+ "P1":["T1","T2","T3","T4","T5","T6","T7","T8"],
+ "P2":["T8","T7","T6","T5","T4","T3","T2","T1"],
+ "P3":["T5","T6","T7","T8","T1","T2","T3","T4"],
+ "P4":["T4","T3","T2","T1","T8","T7","T6","T5"],
+ "P5":["T1","T2","T3","T4","T5","T6","T7","T8"]
+};
+/* ======================================= */
+
+let uid=0;const NODES={};
+function build(arr,parent){return arr.map(([label,kids,ans])=>{const id="n"+(uid++);const n={id,label,parent,ok:ans||"",kids:null};NODES[id]=n;if(kids)n.kids=build(kids,n);return n;});}
+const ROOT=build(TREE,null);
+// a node can carry several answer codes in its 3rd field; support "T1" only; T1 also on DGE page
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pathOf=n=>{const p=[];while(n){p.unshift(n.label);n=n.parent;}return p.join(" > ");};
+const app=document.getElementById("app");
+let S={code:"",order:[],i:0,results:[]};
+let T=null; // current task state
+
+function save(){if(S.code==="Pilote")return; /* le pilote ne garde rien en mémoire */ try{localStorage.setItem("arbo-test-"+S.code,JSON.stringify(S));}catch(e){}}
+
+function home(){
+ const opts=Object.keys(ORDERS).map(k=>`<option value="${k}">${k}</option>`).join("");
+ app.innerHTML=`<h1>Test d’arborescence</h1>
+ <div class="card">
+  <p>Merci de participer. Nous testons l’organisation d’un site Web, <strong>pas vous</strong> : il n’y a pas de mauvaise réponse.</p>
+  <p>Pour chaque situation, cliquez sur les catégories pour les ouvrir, puis choisissez l’endroit où vous chercheriez l’information. Vous pouvez revenir en arrière en tout temps. Les situations sont fictives.</p>
+  <p class="mut">Pensez à voix haute pendant que vous cherchez.</p>
+  <label for="code">Code du participant (rempli par l’équipe)</label>
+  <select id="code">${opts}</select>
+  <p class="mut" id="ordre"></p>
+  <div class="row"><button class="pri" id="go">Commencer</button></div>
+ </div>`;
+ const sel=document.getElementById("code"),o=document.getElementById("ordre");
+ const upd=()=>{o.textContent="Ordre des tâches : "+ORDERS[sel.value].join(", ");};
+ sel.addEventListener("change",upd);upd();
+ document.getElementById("go").addEventListener("click",()=>{S={code:sel.value,order:ORDERS[sel.value].slice(),i:0,results:[]};startTask();});
+}
+
+function startTask(){
+ const k=S.order[S.i];
+ T={key:k,t0:performance.now(),clicks:[],first:null,back:0,open:new Set(),cur:null,maxDepth:0};
+ renderTask();
+}
+function depth(n){let d=0;while(n.parent){d++;n=n.parent;}return d;}
+function treeHTML(list){
+ return `<ul class="tree" role="tree">`+list.map(n=>{
+  const has=!!n.kids,open=T.open.has(n.id),cur=T.cur===n.id;
+  return `<li role="treeitem"><button class="node${has?"":" leaf"}${cur?" cur":""}" data-id="${n.id}" ${has?`aria-expanded="${open}"`:""}><span class="ic" aria-hidden="true">▸</span><span>${esc(n.label)}</span></button>`+
+  (cur?`<button class="pick" data-pick="${n.id}">C’est ici que je chercherais</button>`:"")+
+  (has&&open?treeHTML(n.kids):"")+`</li>`;}).join("")+`</ul>`;
+}
+function renderTask(){
+ const k=T.key;
+ app.innerHTML=`<div class="task"><div class="n">Tâche ${S.i+1} sur ${S.order.length}</div><div class="s">${esc(TASKS[k])}</div></div>
+ <nav aria-label="Arborescence du site"><div class="mut" style="margin:0 0 6px 10px">Accueil</div>${treeHTML(ROOT)}</nav>
+ <div class="bar"><div class="in"><span class="mut">Cliquez sur une catégorie pour l’ouvrir.</span><button id="skip">Je ne sais pas, passer</button></div></div>`;
+ app.querySelectorAll(".node").forEach(b=>b.addEventListener("click",()=>clickNode(b.dataset.id)));
+ const p=app.querySelector("[data-pick]");if(p)p.addEventListener("click",()=>confirmPick(p.dataset.pick));
+ document.getElementById("skip").addEventListener("click",()=>confirmPick(null));
+ const c=app.querySelector(".node.cur");if(c)c.focus({preventScroll:true});
+}
+function clickNode(id){
+ const n=NODES[id];
+ if(T.first===null)T.first=pathOf(n);
+ const d=depth(n);
+ // retour en arrière : on clique un nœud moins profond que le plus profond déjà atteint dans la branche courante, ou on referme
+ const prev=T.cur?NODES[T.cur]:null;
+ // retour en arrière : tout clic qui n’ouvre pas un enfant du nœud courant (remonter, changer de branche, refermer)
+ const isBack=!!prev&&n.parent!==prev;
+ if(isBack)T.back++;
+ T.clicks.push(n.label+(isBack?" (retour)":""));
+ if(n.kids){ if(T.open.has(id)){ // refermer la branche
+    [...T.open].forEach(o=>{let x=NODES[o];while(x){if(x.id===id){T.open.delete(o);break;}x=x.parent;}});
+   } else { // ouvrir et fermer les branches sœurs
+    [...T.open].forEach(o=>{let x=NODES[o],anc=false;let y=n;while(y){if(y.id===o){anc=true;break;}y=y.parent;} if(!anc)T.open.delete(o);});
+    T.open.add(id);}
+ } else {
+   [...T.open].forEach(o=>{let anc=false;let y=n;while(y){if(y.id===o){anc=true;break;}y=y.parent;} if(!anc)T.open.delete(o);});
+ }
+ T.cur=id;renderTask();
+}
+function confirmPick(id){
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt" style="margin-top:0">${id?"Confirmer votre choix?":"Passer cette tâche?"}</h2>
+ <p>${id?esc(pathOf(NODES[id])):"Vous pouvez passer si vous ne savez vraiment pas où chercher."}</p>
+ <div class="row"><button class="pri" id="yes">${id?"Oui, c’est ici":"Oui, passer"}</button><button id="no">Continuer à chercher</button></div></div>`;
+ document.body.appendChild(m);document.getElementById("yes").focus();
+ document.getElementById("no").addEventListener("click",()=>m.remove());
+ document.getElementById("yes").addEventListener("click",()=>{m.remove();finish(id);});
+}
+function finish(id){
+ const n=id?NODES[id]:null,k=T.key;
+ const correct=!!n&&n.ok.split(",").includes(k);
+ const reussite=!n?"Abandon":correct?(T.back===0?"Directe":"Indirecte"):"Échec";
+ S.results.push({tache:k,reussite,premier:T.first||"—",reponse:n?pathOf(n):"—",chemin:T.clicks.join(" > ")||"—",retours:T.back,temps:Math.round((performance.now()-T.t0)/1000)});
+ S.i++;save();
+ if(S.i<S.order.length)startTask();else done();
+}
+function tsv(){
+ const h=["Participant","Tâche","Réussite","Premier choix","Réponse finale","Chemin suivi","Retours","Temps (s)"];
+ const rows=S.results.slice().sort((a,b)=>a.tache.localeCompare(b.tache)).map(r=>[S.code,r.tache,r.reussite,r.premier,r.reponse,r.chemin,r.retours,r.temps]);
+ return [h,...rows].map(r=>r.join("\t")).join("\n");
+}
+function done(){
+ app.innerHTML=`<h1>Merci!</h1><div class="card"><p>Vous avez terminé le test. Votre aide nous est très précieuse.</p>
+ <p class="mut">Pour l’équipe : copiez les résultats ci-dessous, puis collez-les dans le clavardage de l’appel ou dans la grille.</p>
+ <div class="row"><button class="pri" id="copy">Copier les résultats</button><button id="show">Afficher le tableau</button><span id="msg" class="mut" role="status"></span></div>
+ <div id="res"></div>
+ <h2>Texte des résultats</h2><textarea id="tx" readonly></textarea>
+ <div class="row"><button id="again">Nouveau participant</button></div></div>`;
+ const tx=document.getElementById("tx");tx.value=tsv();
+ document.getElementById("copy").addEventListener("click",async()=>{const msg=document.getElementById("msg");try{await navigator.clipboard.writeText(tx.value);msg.textContent="Copié.";}catch(e){tx.focus();tx.select();msg.textContent="Copie bloquée : le texte est sélectionné, faites Ctrl+C (ou Cmd+C).";}});
+ document.getElementById("show").addEventListener("click",()=>{
+  const rows=S.results.slice().sort((a,b)=>a.tache.localeCompare(b.tache)).map(r=>`<tr><td>${esc(r.tache)}</td><td class="${r.reussite==="Directe"||r.reussite==="Indirecte"?"ok":"ko"}">${esc(r.reussite)}</td><td>${esc(r.premier)}</td><td>${esc(r.reponse)}</td><td>${esc(r.retours)}</td><td>${esc(r.temps)} s</td></tr>`).join("");
+  document.getElementById("res").innerHTML=`<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Tâche</th><th>Réussite</th><th>Premier choix</th><th>Réponse finale</th><th>Retours</th><th>Temps</th></tr></thead><tbody>${rows}</tbody></table></div>`;});
+ document.getElementById("again").addEventListener("click",home);
+}
+home();
+}
+</script>
+</body>
+</html>

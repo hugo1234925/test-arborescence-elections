@@ -1,0 +1,28 @@
+# Test d’arborescence – Élections Canada (DES-6020, équipe 8)
+
+Application Web d’un test d’arborescence (tree testing) pour la nouvelle arborescence de la section « À propos de nous » et de la nouvelle section « Cadre légal ».
+
+Tout tient dans un seul fichier : `index.html`. Il n’y a rien à installer.
+
+## Utiliser le test
+
+1. Ouvrir la page publiée (GitHub Pages) ou le fichier `index.html` dans un navigateur.
+2. Choisir le code du participant (Pilote, P1 à P5). L’ordre des tâches suit le protocole.
+3. Le participant parcourt l’arborescence et clique sur « C’est ici que je chercherais ».
+4. À la fin, cliquer sur « Copier les résultats » et coller le texte dans la grille ou le tableau synthèse.
+
+Le code « Pilote » ne garde rien en mémoire : on peut le refaire autant de fois que nécessaire.
+
+## Modifier le test
+
+Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
+
+- `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`).
+- `TASKS` : les scénarios lus aux participants (T1 à T8).
+- `ORDERS` : l’ordre des tâches pour chaque participant.
+
+Toute modification doit rester identique à la diapo de l’arborescence et au protocole.
+
+## Publier avec GitHub Pages
+
+Settings → Pages → Source : « Deploy from a branch » → branche `main`, dossier `/ (root)`.
