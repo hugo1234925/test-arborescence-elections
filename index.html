@@ -151,6 +151,10 @@ const FORM = {
  participant:"entry.526294586", tache:"entry.2103880483", reussite:"entry.303172136", premier:"entry.736343957",
  reponse:"entry.1317893591", chemin:"entry.1131806245", retours:"entry.643660893", temps:"entry.462778590"
 };
+/* Codes déjà utilisés : adresse CSV de l’onglet « Codes utilisés » publié sur le Web (Fichier > Partager > Publier sur le Web).
+   Un code présent dans cette liste ne peut plus être choisi, sur aucun ordinateur. Pour libérer un code (séance à refaire),
+   supprimer ses lignes dans les réponses du formulaire. Laisser vide pour ne bloquer que les codes faits sur cet ordinateur. */
+const USED_CSV = "";
 /* ======================================= */
 
 let uid=0;const NODES={};
@@ -175,13 +179,28 @@ function home(){
   <label for="code">Code du participant (rempli par l’équipe)</label>
   <select id="code">${opts}</select>
   <p class="mut" id="ordre"></p>
+  <p class="mut" id="etat" role="status"></p>
   <div class="row"><button class="pri" id="go">Commencer</button></div>
  </div>`;
- const sel=document.getElementById("code"),o=document.getElementById("ordre");
- const upd=()=>{o.textContent="Ordre des tâches : "+ORDERS[sel.value].join(", ");};
- sel.addEventListener("change",upd);upd();
- document.getElementById("go").addEventListener("click",()=>{S={code:sel.value,order:ORDERS[sel.value].slice(),i:0,results:[]};startTask();});
+ const sel=document.getElementById("code"),o=document.getElementById("ordre"),etat=document.getElementById("etat"),go=document.getElementById("go");
+ const upd=()=>{o.textContent=sel.value?"Ordre des tâches : "+ORDERS[sel.value].join(", "):"";go.disabled=!sel.value;};
+ sel.addEventListener("change",upd);
+ const apply=used=>{
+  for(const opt of sel.options){const k=opt.value||opt.dataset.k;if(!opt.dataset.k)opt.dataset.k=k;
+   const off=k!=="Pilote"&&used.has(k);opt.disabled=off;opt.textContent=off?k+" (déjà fait)":k;opt.value=k;}
+  if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled){const f=[...sel.options].find(x=>!x.disabled&&x.value!=="Pilote")||[...sel.options].find(x=>!x.disabled);if(f)sel.value=f.value;}
+  upd();
+ };
+ const local=usedHere();apply(local);
+ if(USED_CSV){
+  etat.textContent="Vérification des codes déjà utilisés…";go.disabled=true;
+  fetch(USED_CSV+(USED_CSV.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text();})
+   .then(t=>{const u=new Set(local);for(const c of t.split(/[\r\n,]+/)){const m=c.trim().replace(/^"|"$/g,"").trim();if(/^P\d+$/.test(m))u.add(m);}apply(u);etat.textContent="";})
+   .catch(()=>{apply(local);etat.textContent="Impossible de vérifier en ligne les codes déjà utilisés : seuls ceux faits sur cet ordinateur sont bloqués.";});
+ }
+ go.addEventListener("click",()=>{if(!sel.value||sel.selectedOptions[0].disabled)return;S={code:sel.value,order:ORDERS[sel.value].slice(),i:0,results:[]};startTask();});
 }
+function usedHere(){const u=new Set();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("arbo-test-"))u.add(k.slice(10));}}catch(e){}return u;}
 
 function startTask(){
  const k=S.order[S.i];
