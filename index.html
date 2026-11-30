@@ -72,7 +72,7 @@ const TREE = [
    ["Notre mission, mandat et valeurs",null,"T2"],
    ["Rôle et structure d’Élections Canada",[["Organigramme",null,"T3"]]],
    ["Directeur général des élections du Canada",[["Nomination du directeur général des élections"],["Les directeurs généraux des élections depuis 1920",[["Stéphane Perrault",null,"T1"],["Archives 1920-2016"]],"T1"]],"T1"],
-   ["Notre histoire",[["Nos origines et notre évolution",null,"T4"],["L’évolution du droit de vote et de l’électorat"],["La conduite des élections fédérales"],["Au service des Canadiens partout dans le monde"],["Élections Canada a 100 ans"],["Galerie de photos commémoratives"],["Le saviez-vous?"]]]]],
+   ["Notre histoire",[["Nos origines et notre évolution",null,"T4"],["L’évolution du droit de vote et de l’électorat"],["La conduite des élections fédérales"],["Au service des Canadiens partout dans le monde"],["Élections Canada a 100 ans",null,"T4"],["Galerie de photos commémoratives"],["Le saviez-vous?"]]]]],
   ["Nos orientations",[
    ["Plan stratégique 2025-2028",[["Résumé des principaux changements entre les plans 2020-2028 et 2025-2028"],["Progrès réalisés dans la mise en œuvre du plan, 2020 à 2024"],["Archives",null,"T7"]]],
    ["Cadre sur l’intégrité électorale",[["Description",[["Relation entre le DGE et la commissaire aux élections fédérales : grands principes directeurs"]]],["Principes et objectifs"]]],
@@ -128,14 +128,14 @@ const TREE = [
  ["Fournisseurs",[["Approvisionnement et passation de contrats à Élections Canada",[["Devenir un fournisseur d’Élections Canada"],["Télécharger les documents contractuels"],["Mécanismes de recours des fournisseurs"]]]]]
 ];
 const TASKS = {
- T1:"Vous préparez un cours sur la démocratie. Vous voulez savoir qui est aujourd’hui à la tête de l’organisme qui s’occupe des élections au pays. Où chercheriez-vous?",
- T2:"Vous voulez savoir quelles qualités, comme l’impartialité et la transparence, l’organisme s’engage à respecter dans son travail. Où chercheriez-vous?",
- T3:"Pour un cours, vous cherchez une image simple qui montre comment les équipes de l’organisme sont réparties. Où chercheriez-vous?",
- T4:"Vous voulez savoir comment l’organisme a été créé et comment son rôle a changé au fil du temps. Où chercheriez-vous?",
- T5:"Vous êtes journaliste. Vous cherchez le document officiel où l’organisme annonce ses priorités pour l’année en cours. Où chercheriez-vous?",
- T6:"Vous venez d’être embauché par l’organisme. Vous voulez connaître les règles de comportement que le personnel doit respecter. Où chercheriez-vous?",
- T7:"Vous voulez consulter la feuille de route à long terme que l’organisme suivait avant 2025. Où chercheriez-vous?",
- T8:"Vous avez reçu une carte à votre nom avant le jour du scrutin. Vous voulez savoir comment l’organisme évite que votre adresse soit utilisée sans votre accord. Où chercheriez-vous?"
+ T1:"Vous voulez connaître le nom et le parcours de la personne qui dirige l’organisme en ce moment. Où chercheriez-vous?",
+ T2:"Vous voulez comprendre la raison d’être de l’organisme et ce en quoi il croit, par exemple l’impartialité. Où chercheriez-vous?",
+ T3:"Vous voulez un schéma qui montre qui relève de qui à l’intérieur de l’organisme, de la direction jusqu’aux différents secteurs. Où chercheriez-vous?",
+ T4:"Vous voulez savoir depuis quand l’organisme existe et ce qui a changé dans son travail depuis ses débuts. Où chercheriez-vous?",
+ T5:"Vous suivez de près la gestion publique. Vous cherchez le document officiel où l’organisme présente ce qu’il prévoit faire pendant l’année financière qui commence, et avec quelles ressources. Où chercheriez-vous?",
+ T6:"Vous venez d’obtenir un poste à l’organisme. Vous voulez connaître les règles de comportement que le personnel doit respecter. Où chercheriez-vous?",
+ T7:"En 2025, l’organisme a adopté une nouvelle vision pour les années à venir. Vous voulez lire le texte complet de la vision précédente, celle qui a été remplacée. Où chercheriez-vous?",
+ T8:"Vous vous demandez ce que l’organisme fait de votre nom, de votre adresse et de votre date de naissance, et qui peut y avoir accès. Où chercheriez-vous?"
 };
 const ORDERS = {
  "Pilote":["T1","T2","T3","T4","T5","T6","T7","T8"],
@@ -164,6 +164,7 @@ function home(){
  <div class="card">
   <p>Merci de participer. Nous testons l’organisation d’un site Web, <strong>pas vous</strong> : il n’y a pas de mauvaise réponse.</p>
   <p>Pour chaque situation, cliquez sur les catégories pour les ouvrir, puis choisissez l’endroit où vous chercheriez l’information. Vous pouvez revenir en arrière en tout temps. Les situations sont fictives.</p>
+  <p>Toutes les situations portent sur Élections Canada. Quand on parle de <em>l’organisme</em>, il s’agit d’Élections Canada comme organisation : ses gens, son fonctionnement, ses documents.</p>
   <p class="mut">Pensez à voix haute pendant que vous cherchez.</p>
   <label for="code">Code du participant (rempli par l’équipe)</label>
   <select id="code">${opts}</select>
