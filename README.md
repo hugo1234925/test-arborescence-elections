@@ -31,3 +31,18 @@ L’arbre reprend la diapo de l’arborescence (version du 29 novembre 2026), ju
 ## Publier avec GitHub Pages
 
 Settings → Pages → Source : « Deploy from a branch » → branche `main`, dossier `/ (root)`.
+
+## Codes de participant utilisables une seule fois
+
+Une fois qu’un code (P1 à P5) a envoyé des résultats, il apparaît comme « déjà fait » et ne peut plus être choisi, sur tous les ordinateurs. Le Pilote reste toujours disponible.
+
+Mise en place (une seule fois, par la personne propriétaire du Google Sheets des réponses) :
+
+1. Dans le Google Sheets lié au formulaire, ajouter un onglet nommé « Codes utilisés ».
+2. En A1 de cet onglet, écrire `=UNIQUE('Réponses au formulaire 1'!B2:B)` (adapter le nom de l’onglet et la colonne « Participant » si besoin).
+3. Fichier → Partager → Publier sur le Web → choisir l’onglet « Codes utilisés » (et non tout le document) → format « Valeurs séparées par des virgules (.csv) » → Publier.
+4. Copier l’adresse obtenue dans `USED_CSV`, en haut du script de `index.html`.
+
+Seule la liste des codes est publique, pas les résultats. Google met parfois quelques minutes à rafraîchir le fichier publié.
+
+Pour refaire une séance (par exemple après une interruption), supprimer les lignes de ce code dans les réponses du formulaire. Si la liste en ligne ne peut pas être lue, le test bloque seulement les codes déjà faits sur cet ordinateur et l’indique sous la liste.
