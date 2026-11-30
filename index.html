@@ -89,7 +89,7 @@ const TREE = [
    ["Affaires internationales"]]],
   ["Vos renseignements personnels",[
    ["Protection des renseignements personnels à Élections Canada",[["Évaluations des facteurs relatifs à la vie privée",[["Fonction de surveillance (résumé)"],["Services gérés de centre de contact"],["Centre de service aux entités politiques"],["Étude de la confirmation de la qualité des données"],["Rapports financiers électroniques"],["Transferts de données d’Immigration, Réfugiés et Citoyenneté Canada"],["Transferts de données sur les étrangers et les résidents permanents"],["Révision 2015"]]]],"T8"],
-   ["Accès à l’information et protection des renseignements personnels (AIPRP)",[["Rapports annuels au Parlement"],["Info Source"]],"T8"]]]]],
+   ["Accès à l’information et protection des renseignements personnels (AIPRP)",[["Rapports annuels au Parlement"],["Info Source"]],"T8"]],"~T8"]]],
  ["Cadre légal",[
   ["Plans et rapports ministériels",[
    ["Plans ministériels",[
@@ -233,7 +233,9 @@ function finish(id){
  const n=id?NODES[id]:null,k=T.key;
  // bonne réponse : le nœud choisi ou une de ses pages parentes porte le code de la tâche (les sous-pages d’une bonne réponse sont acceptées)
  const correct=(()=>{let x=n;while(x){if(x.ok.split(",").includes(k))return true;x=x.parent;}return false;})();
- const reussite=!n?"Abandon":correct?(T.back===0?"Directe":"Indirecte"):"Échec";
+ // « ~T8 » : s’arrêter sur ce nœud même compte comme une réussite indirecte (ses sous-pages ne sont pas concernées)
+ const partiel=!!n&&n.ok.split(",").includes("~"+k);
+ const reussite=!n?"Abandon":correct?(T.back===0?"Directe":"Indirecte"):partiel?"Indirecte":"Échec";
  S.results.push({tache:k,reussite,premier:T.first||"—",reponse:n?pathOf(n):"—",chemin:T.clicks.join(" > ")||"—",retours:T.back,temps:Math.round((performance.now()-T.t0)/1000)});
  S.i++;save();
  if(S.i<S.order.length)startTask();else done();
