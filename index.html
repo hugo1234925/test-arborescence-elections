@@ -168,10 +168,10 @@ function home(){
  const opts=Object.keys(ORDERS).map(k=>`<option value="${k}">${k}</option>`).join("");
  app.innerHTML=`<h1>Test d’arborescence</h1>
  <div class="card">
-  <p>Merci de participer. Nous testons l’organisation d’un site Web, <strong>pas vous</strong> : il n’y a pas de mauvaise réponse.</p>
-  <p>Pour chaque situation, cliquez sur les catégories pour les ouvrir, puis choisissez l’endroit où vous chercheriez l’information. Vous pouvez revenir en arrière en tout temps. Les situations sont fictives.</p>
-  <p>Toutes les situations portent sur Élections Canada. Quand on parle de <em>l’organisme</em>, il s’agit d’Élections Canada comme organisation : ses gens, son fonctionnement, ses documents.</p>
-  <p class="mut">Pensez à voix haute pendant que vous cherchez.</p>
+  <p>Merci de participer. Nous avons retravaillé la section « À propos de nous » du site Web d’Élections Canada, déplacé certains de ses contenus ailleurs dans le site et créé une nouvelle section, « Cadre légal ». Nous testons cette organisation, <strong>pas vous</strong> : il n’y a pas de mauvaise réponse.</p>
+  <p>Vous lirez 8 courtes situations. Pour chacune, vous verrez seulement les titres des catégories du site, sans le contenu des pages. Cliquez sur une catégorie pour l’ouvrir, puis choisissez l’endroit où vous chercheriez l’information. Vous pouvez revenir en arrière en tout temps et, si vous ne savez vraiment pas, passer à la situation suivante.</p>
+  <p>Quand une situation parle de <em>l’organisme</em>, il s’agit d’Élections Canada comme organisation, et non des élections en général. Les situations sont fictives.</p>
+  <p>Pendant que vous cherchez, dites à voix haute ce que vous pensez, même vos hésitations.</p>
   <label for="code">Code du participant (rempli par l’équipe)</label>
   <select id="code">${opts}</select>
   <p class="mut" id="ordre"></p>
