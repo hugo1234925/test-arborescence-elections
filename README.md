@@ -11,7 +11,9 @@ Tout tient dans un seul fichier : `index.html`. Il n’y a rien à installer.
 3. Le participant parcourt l’arborescence et clique sur « C’est ici que je chercherais ».
 4. À la fin, cliquer sur « Copier les résultats » et coller le texte dans la grille ou le tableau synthèse.
 
-Le code « Pilote » ne garde rien en mémoire : on peut le refaire autant de fois que nécessaire.
+Résultats : à la fin de chaque tâche, une ligne est envoyée automatiquement au Google Forms de l’équipe (onglet Réponses → Google Sheets). Le bouton « Copier les résultats » reste disponible en secours.
+
+Le code « Pilote » ne garde rien en mémoire et n’envoie rien au formulaire : on peut le refaire autant de fois que nécessaire.
 
 ## Modifier le test
 
@@ -20,6 +22,7 @@ Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
 - `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`). Les sous-pages d’une bonne réponse sont aussi acceptées : choisir « Contexte opérationnel » sous « Plan ministériel 2026-2027 » réussit la tâche T5. Un code précédé de `~` (ex. `"~T8"`) fait compter le choix de ce nœud lui-même comme une réussite indirecte, sans accepter ses sous-pages pour autant.
 - `TASKS` : les scénarios lus aux participants (T1 à T8).
 - `ORDERS` : l’ordre des tâches pour chaque participant.
+- `FORM` : l’adresse du Google Forms et l’identifiant de chaque champ (entry.…).
 
 Toute modification doit rester identique à la diapo de l’arborescence et au protocole.
 

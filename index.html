@@ -145,6 +145,12 @@ const ORDERS = {
  "P4":["T4","T3","T2","T1","T8","T7","T6","T5"],
  "P5":["T3","T4","T5","T6","T7","T8","T1","T2"]
 };
+/* Envoi des résultats au Google Forms de l’équipe (une ligne par tâche). Le Pilote n’envoie rien. */
+const FORM = {
+ action:"https://docs.google.com/forms/d/e/1FAIpQLSfqXJEQ1OMQRJS8fA3Z3iqBHuQGfDBTDzx-9L4WCCRR0RDWqQ/formResponse",
+ participant:"entry.526294586", tache:"entry.2103880483", reussite:"entry.303172136", premier:"entry.736343957",
+ reponse:"entry.1317893591", chemin:"entry.1131806245", retours:"entry.643660893", temps:"entry.462778590"
+};
 /* ======================================= */
 
 let uid=0;const NODES={};
@@ -237,8 +243,16 @@ function finish(id){
  const partiel=!!n&&n.ok.split(",").includes("~"+k);
  const reussite=!n?"Abandon":correct?(T.back===0?"Directe":"Indirecte"):partiel?"Indirecte":"Échec";
  S.results.push({tache:k,reussite,premier:T.first||"—",reponse:n?pathOf(n):"—",chemin:T.clicks.join(" > ")||"—",retours:T.back,temps:Math.round((performance.now()-T.t0)/1000)});
+ send(S.results[S.results.length-1]);
  S.i++;save();
  if(S.i<S.order.length)startTask();else done();
+}
+function send(r){
+ if(S.code==="Pilote")return;
+ const b=new URLSearchParams();
+ b.append(FORM.participant,S.code);b.append(FORM.tache,r.tache);b.append(FORM.reussite,r.reussite);b.append(FORM.premier,r.premier);
+ b.append(FORM.reponse,r.reponse);b.append(FORM.chemin,r.chemin);b.append(FORM.retours,String(r.retours));b.append(FORM.temps,String(r.temps));
+ try{fetch(FORM.action,{method:"POST",mode:"no-cors",body:b}).catch(()=>{});}catch(e){}
 }
 function tsv(){
  const h=["Participant","Tâche","Réussite","Premier choix","Réponse finale","Chemin suivi","Retours","Temps (s)"];
@@ -247,7 +261,7 @@ function tsv(){
 }
 function done(){
  app.innerHTML=`<h1>Merci!</h1><div class="card"><p>Vous avez terminé le test. Votre aide nous est très précieuse.</p>
- <p class="mut">Pour l’équipe : copiez les résultats ci-dessous, puis collez-les dans le clavardage de l’appel ou dans la grille.</p>
+ <p class="mut">Pour l’équipe : les résultats ont été envoyés au Google Sheets de l’équipe (sauf pour le Pilote). Par précaution, copiez-les aussi ci-dessous.</p>
  <div class="row"><button class="pri" id="copy">Copier les résultats</button><button id="show">Afficher le tableau</button><span id="msg" class="mut" role="status"></span></div>
  <div id="res"></div>
  <h2>Texte des résultats</h2><textarea id="tx" readonly></textarea>
