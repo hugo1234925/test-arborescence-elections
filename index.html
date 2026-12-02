@@ -50,6 +50,14 @@ th{font-weight:600;background:var(--bg)}
 .scroll{overflow-x:auto}
 textarea{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .ok{color:#1a7f37;font-weight:600}.ko{color:#c1121f;font-weight:600}
+.wrap.wide{max-width:1200px}.res td:nth-child(2){min-width:240px}.res td:nth-child(4){min-width:200px}.res td:nth-child(5){min-width:220px;color:#1a7f37}
+.fulltree{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.fulltree details.sec{border-bottom:1px solid var(--line);padding:6px 0}.fulltree details.sec:last-child{border-bottom:0}
+.fulltree summary{cursor:pointer;font-weight:600;padding:4px 0}
+ul.tree.full li{padding:2px 0;font-size:15px}
+.fulltree .isgood{color:#1a7f37;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px}
+.tag.good{background:#e3f1e6;color:#1a7f37}.tag.mine{background:var(--sel);color:var(--acc)}
 @media(prefers-reduced-motion:reduce){.node .ic{transition:none}}
 @media(max-width:600px){body{font-size:16px}.node{font-size:16px}ul.tree ul{padding-left:14px}}
 </style>
@@ -166,6 +174,7 @@ let T=null; // current task state
 function save(){if(S.code==="Pilote")return; /* le pilote ne garde rien en mémoire */ try{localStorage.setItem("arbo-test-"+S.code,JSON.stringify(S));}catch(e){}}
 
 function home(){
+ app.classList.remove("wide");
  const opts=Object.keys(ORDERS).map(k=>`<option value="${k}">${k}</option>`).join("");
  app.innerHTML=`<h1>Test d’arborescence</h1>
  <div class="card">
@@ -260,19 +269,46 @@ function tsv(){
  const rows=S.results.slice().sort((a,b)=>a.tache.localeCompare(b.tache)).map(r=>[S.code,r.tache,r.reussite,r.premier,r.reponse,r.chemin,r.retours,r.temps]);
  return [h,...rows].map(r=>r.join("\t")).join("\n");
 }
+function answersFor(k){ // bonnes réponses d’une tâche : chemins complets, et réussites indirectes (« ~ »)
+ const full=[],part=[];
+ Object.values(NODES).forEach(n=>{const c=n.ok.split(",");if(c.includes(k))full.push(n);else if(c.includes("~"+k))part.push(n);});
+ // ne garder que la page la plus haute : ses sous-pages sont déjà acceptées
+ const top=full.filter(n=>{let x=n.parent;while(x){if(x.ok.split(",").includes(k))return false;x=x.parent;}return true;});
+ return {full:top,part};
+}
+function answerHTML(k){
+ const {full,part}=answersFor(k);
+ let h=full.map(n=>`<div>${esc(pathOf(n))}${n.kids?' <span class="mut">(et ses sous-pages)</span>':""}</div>`).join('<div class="mut">ou</div>');
+ if(part.length)h+=`<div class="mut" style="margin-top:6px">Réussite indirecte : ${part.map(n=>esc(pathOf(n))).join(" ou ")}</div>`;
+ return h||"—";
+}
+function fullTreeHTML(list){
+ const ans={};S.results.forEach(r=>{if(r.reponse&&r.reponse!=="—")(ans[r.reponse]=ans[r.reponse]||[]).push(r.tache);});
+ const walk=l=>`<ul class="tree full">`+l.map(n=>{
+  const codes=n.ok?n.ok.split(",").filter(c=>c&&c[0]!=="~"):[];
+  const mine=ans[pathOf(n)]||[];
+  const tags=codes.map(c=>`<span class="tag good">Bonne réponse ${esc(c)}</span>`).join("")+mine.map(c=>`<span class="tag mine">Votre réponse ${esc(c)}</span>`).join("");
+  return `<li><span class="lbl${codes.length?" isgood":""}">${esc(n.label)}</span>${tags}${n.kids?walk(n.kids):""}</li>`;}).join("")+`</ul>`;
+ return list.map(n=>`<details class="sec"${n.label==="À propos de nous"||n.label==="Cadre légal"?" open":""}><summary>${esc(n.label)}</summary>${n.kids?walk(n.kids):""}</details>`).join("");
+}
 function done(){
+ const rows=S.results.slice().sort((a,b)=>a.tache.localeCompare(b.tache)).map(r=>{const good=r.reussite==="Directe"||r.reussite==="Indirecte";
+  return `<tr><td><strong>${esc(r.tache)}</strong></td><td>${esc(TASKS[r.tache]||"")}</td><td class="${good?"ok":"ko"}">${good?"✓ ":"✗ "}${esc(r.reussite)}</td><td>${esc(r.reponse)}</td><td>${answerHTML(r.tache)}</td><td>${esc(r.retours)}</td><td>${esc(r.temps)} s</td></tr>`;}).join("");
  app.innerHTML=`<h1>Merci!</h1><div class="card"><p>Vous avez terminé le test. Votre aide nous est très précieuse.</p>
  <p class="mut">Pour l’équipe : les résultats ont été envoyés au Google Sheets de l’équipe (sauf pour le Pilote). Par précaution, copiez-les aussi ci-dessous.</p>
- <div class="row"><button class="pri" id="copy">Copier les résultats</button><button id="show">Afficher le tableau</button><span id="msg" class="mut" role="status"></span></div>
- <div id="res"></div>
- <h2>Texte des résultats</h2><textarea id="tx" readonly></textarea>
+ <div class="row"><button class="pri" id="copy">Copier les résultats</button><span id="msg" class="mut" role="status"></span></div>
+ <h2>Vos réponses et les bonnes réponses</h2>
+ <p class="mut">Il n’y avait pas de mauvaise réponse de votre part : chaque erreur nous montre ce qu’il faut améliorer dans l’arborescence.</p>
+ <div class="scroll"><table class="res"><thead><tr><th>Tâche</th><th>Question</th><th>Résultat</th><th>Votre réponse</th><th>Bonne réponse</th><th>Retours</th><th>Temps</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <h2>Arborescence complète</h2>
+ <p class="mut">Les bonnes réponses sont en vert, vos réponses en orange. Cliquez sur une section pour l’ouvrir ou la fermer.</p>
+ <div class="fulltree">${fullTreeHTML(ROOT)}</div>
+ <h2>Texte des résultats (pour l’équipe)</h2><textarea id="tx" readonly></textarea>
  <div class="row"><button id="again">Nouveau participant</button></div></div>`;
  const tx=document.getElementById("tx");tx.value=tsv();
  document.getElementById("copy").addEventListener("click",async()=>{const msg=document.getElementById("msg");try{await navigator.clipboard.writeText(tx.value);msg.textContent="Copié.";}catch(e){tx.focus();tx.select();msg.textContent="Copie bloquée : le texte est sélectionné, faites Ctrl+C (ou Cmd+C).";}});
- document.getElementById("show").addEventListener("click",()=>{
-  const rows=S.results.slice().sort((a,b)=>a.tache.localeCompare(b.tache)).map(r=>`<tr><td>${esc(r.tache)}</td><td class="${r.reussite==="Directe"||r.reussite==="Indirecte"?"ok":"ko"}">${esc(r.reussite)}</td><td>${esc(r.premier)}</td><td>${esc(r.reponse)}</td><td>${esc(r.retours)}</td><td>${esc(r.temps)} s</td></tr>`).join("");
-  document.getElementById("res").innerHTML=`<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Tâche</th><th>Réussite</th><th>Premier choix</th><th>Réponse finale</th><th>Retours</th><th>Temps</th></tr></thead><tbody>${rows}</tbody></table></div>`;});
  document.getElementById("again").addEventListener("click",home);
+ app.classList.add("wide");window.scrollTo(0,0);
 }
 home();
 }
