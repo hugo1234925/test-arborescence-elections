@@ -7,7 +7,7 @@ Tout tient dans un seul fichier : `index.html`. Il n’y a rien à installer.
 ## Utiliser le test
 
 1. Ouvrir la page publiée (GitHub Pages) ou le fichier `index.html` dans un navigateur.
-2. Choisir le code du participant (Pilote, P1 à P5). L’ordre des tâches suit le protocole.
+2. Choisir le code du participant (Pilote, P1 à P5). Tous les participants font les tâches dans le même ordre, de T1 à T8.
 3. Le participant parcourt l’arborescence et clique sur « C’est ici que je chercherais ».
 4. À la fin, cliquer sur « Copier les résultats » et coller le texte dans la grille ou le tableau synthèse.
 
@@ -21,7 +21,8 @@ Tout se modifie en haut du script, dans la section `CONFIGURATION (équipe)` :
 
 - `TREE` : l’arborescence. Chaque entrée est `["Libellé", [enfants], "Tâche"]`. Le 3e champ indique la tâche dont ce nœud est une bonne réponse (ex. `"T6"`). Les sous-pages d’une bonne réponse sont aussi acceptées : choisir « Contexte opérationnel » sous « Plan ministériel 2026-2027 » réussit la tâche T5. Un code précédé de `~` (ex. `"~T8"`) fait compter le choix de ce nœud lui-même comme une réussite indirecte, sans accepter ses sous-pages pour autant.
 - `TASKS` : les scénarios lus aux participants (T1 à T8).
-- `ORDERS` : l’ordre des tâches pour chaque participant.
+- `ORDERS` : l’ordre des tâches pour chaque participant (le même pour tous : T1 à T8).
+- `FORM` : l’adresse du Google Forms et l’identifiant (`entry.…`) de chacune de ses questions. Chaque identifiant doit correspondre à la question du même nom dans le formulaire, sinon les résultats se décalent de colonne.
 - `FORM` : l’adresse du Google Forms et l’identifiant de chaque champ (entry.…).
 
 Toute modification doit rester identique à la diapo de l’arborescence et au protocole.
